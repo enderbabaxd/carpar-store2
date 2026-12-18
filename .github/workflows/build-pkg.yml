@@ -2,18 +2,23 @@ name: Build PS4 PKG
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-ps4-pkg:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install PacBrew prerequisites
+        shell: bash
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -37,6 +42,7 @@ jobs:
           test -f "$OO_ROOT/ps4vars.sh"
           source "$OO_ROOT/ps4vars.sh"
           echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
+          echo "$OO_ROOT/bin/linux" >> "$GITHUB_PATH"
 
           echo "=== OpenOrbis SDK layout ==="
           test -f "$OO_ROOT/link.x"
@@ -45,5 +51,49 @@ jobs:
           test -x "$OO_ROOT/bin/linux/PkgTool.Core"
 
           echo "=== PacBrew port-library layout ==="
-          test -d "$OO_ROOT/usr/include"
+          test -d "$OO_ROOT/usr/include/SDL2"
+          test -f "$OO_ROOT/usr/include/curl/curl.h"
           test -d "$OO_ROOT/usr/lib"
+
+          for lib in SDL2 SDL2_image SDL2_ttf curl freetype mbedtls mbedx509 mbedcrypto png jpeg webp z; do
+            find "$OO_ROOT/usr/lib" -maxdepth 1 -type f \
+              \( -name "lib${lib}.a" -o -name "lib${lib}.so" -o -name "lib${lib}*.a" -o -name "lib${lib}*.so" \) \
+              -print -quit | grep -q . || {
+                echo "Missing PS4 port library: lib${lib}" >&2
+                find "$OO_ROOT/usr/lib" -maxdepth 1 -type f -name 'lib*' -printf '%f\\n' | sort >&2
+                exit 1
+              }
+          done
+
+          for lib in SceSysUtil SceAppInstUtil SceNet SceHttp SceUserService SceSysmodule SceVideoOut SceAudioOut ScePad; do
+            find "$OO_ROOT/lib" -maxdepth 1 -type f \
+              \( -name "lib${lib}.a" -o -name "lib${lib}.so" \) \
+              -print -quit | grep -q . || {
+                echo "Missing OpenOrbis SDK library: lib${lib}" >&2
+                exit 1
+              }
+          done
+
+      - name: Build eboot.bin and PKG
+        shell: bash
+        run: |
+          set -euo pipefail
+          export OO_PS4_TOOLCHAIN="/opt/pacbrew/ps4/openorbis"
+          source "$OO_PS4_TOOLCHAIN/ps4vars.sh"
+          export OO_PS4_TOOLCHAIN="/opt/pacbrew/ps4/openorbis"
+          export PATH="$OO_PS4_TOOLCHAIN/bin/linux:$PATH"
+          echo "Compiler: $(command -v clang++)"
+          echo "Linker: $(command -v ld.lld)"
+          test -x "$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
+          chmod +x build_pkg.sh
+          ./build_pkg.sh
+          test -s "IV0000-CRPR00001_00-CARPARSTORE00001.pkg"
+          ls -lh "IV0000-CRPR00001_00-CARPARSTORE00001.pkg"
+
+      - name: Upload PS4 PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CARPAR-STORE-PS4-PKG
+          path: IV0000-CRPR00001_00-CARPARSTORE00001.pkg
+          if-no-files-found: error
+          retention-days: 14
