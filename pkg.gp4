@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<psproject fmt="gp4" version="1000">
+  <volume>
+    <volume_type>pkg_ps4_app</volume_type>
+    <volume_id>PS4VOLUME</volume_id>
+    <volume_ts>2026-12-19 00:00:00</volume_ts>
+    <package content_id="IV0000-CRPR00001_00-CARPARSTORE00001" passcode="00000000000000000000000000000000" storage_type="digital50" app_type="full"/>
+  </volume>
+  <files img_no="0">
+    <file targ_path="eboot.bin" orig_path="eboot.bin"/>
+    <file targ_path="catalog.json" orig_path="catalog.json"/>
+    <file targ_path="LICENSE" orig_path="LICENSE"/>
+    <file targ_path="sce_sys/param.sfo" orig_path="sce_sys/param.sfo"/>
+    <file targ_path="sce_sys/icon0.png" orig_path="sce_sys/icon0.png"/>
+    <file targ_path="sce_sys/pic0.png" orig_path="sce_sys/pic0.png"/>
+    <file targ_path="sce_sys/pic1.png" orig_path="sce_sys/pic1.png"/>
+    <file targ_path="assets/font.ttf" orig_path="assets/font.ttf"/>
+  </files>
+  <rootdir>
+    <dir targ_name="sce_sys"/>
+    <dir targ_name="assets"/>
+  </rootdir>
+</psproject>

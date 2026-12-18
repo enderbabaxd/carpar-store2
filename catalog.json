@@ -1,0 +1,61 @@
+{
+  "store_name": "CARPAR STORE",
+  "version": "1.0",
+  "items": [
+    {
+      "id": "ps4_hb_aksiyon_1",
+      "title": "Anadolu Macerası (Homebrew Demo)",
+      "category": "Aksiyon",
+      "version": "1.00",
+      "size_mb": 310,
+      "language": "Türkçe Dublaj",
+      "cover_url": "",
+      "pkg_url": "",
+      "description": "Örnek Aksiyon kategorisi ve Türkçe dublaj etiketi gösterimi için açık kaynaklı bağımsız PS4 homebrew oyunu şablonu."
+    },
+    {
+      "id": "ps4_hb_macera_1",
+      "title": "Kayıp Şehir (Indie Demo)",
+      "category": "Macera",
+      "version": "1.12",
+      "size_mb": 480,
+      "language": "Türkçe Yama",
+      "cover_url": "",
+      "pkg_url": "",
+      "description": "Örnek Macera kategorisi için kendi kapak ve PKG bağlantınızı ekleyebileceğiniz katalog kaydı."
+    },
+    {
+      "id": "ps4_hb_rpg_1",
+      "title": "Kuzey Efsanesi (Open-Source RPG)",
+      "category": "RPG",
+      "version": "1.05",
+      "size_mb": 620,
+      "language": "Türkçe Yama",
+      "cover_url": "",
+      "pkg_url": "",
+      "description": "Örnek RPG kategorisi şablonu. Kendi barındırdığınız PKG ve kapak URL'lerini buraya girebilirsiniz."
+    },
+    {
+      "id": "ps4_hb_spor_1",
+      "title": "Pist Şampiyonu (Homebrew)",
+      "category": "Spor & Yarış",
+      "version": "2.00",
+      "size_mb": 245,
+      "language": "Türkçe",
+      "cover_url": "",
+      "pkg_url": "",
+      "description": "Örnek Spor & Yarış kategorisi şablonu."
+    },
+    {
+      "id": "ps4_hb_dublaj_1",
+      "title": "Seslendirme Paketi Örneği",
+      "category": "Türkçe Dublaj & Yama",
+      "version": "1.00",
+      "size_mb": 190,
+      "language": "Türkçe Dublaj",
+      "cover_url": "",
+      "pkg_url": "",
+      "description": "Türkçe dublaj ve yama paketlerini ayrı sekmede listelemek için örnek şablon."
+    }
+  ]
+}
