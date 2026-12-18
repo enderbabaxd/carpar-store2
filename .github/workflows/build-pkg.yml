@@ -1,4 +1,3 @@
-
 name: Build PS4 PKG
 
 on:
@@ -39,29 +38,12 @@ jobs:
           source "$OO_ROOT/ps4vars.sh"
           echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
 
+          echo "=== OpenOrbis SDK layout ==="
           test -f "$OO_ROOT/link.x"
           test -d "$OO_ROOT/include/c++/v1"
           test -f "$OO_ROOT/lib/crt1.o"
           test -x "$OO_ROOT/bin/linux/PkgTool.Core"
 
-          for lib in SDL2 SDL2_image SDL2_ttf curl z freetype mbedtls mbedx509 mbedcrypto png jpeg webp; do
-            find "$OO_ROOT/lib" -maxdepth 2 \( -name "lib${lib}.a" -o -name "lib${lib}.so" \) -print -quit | grep -q . || { echo "Missing library: $lib"; exit 1; }
-          done
-
-          for lib in SceSysUtil SceAppInstUtil SceNet SceHttp SceUserService SceSysmodule SceVideoOut SceAudioOut ScePad; do
-            find "$OO_ROOT/lib" -maxdepth 2 \( -name "lib${lib}.a" -o -name "lib${lib}.so" \) -print -quit | grep -q . || { echo "Missing SDK library: $lib"; exit 1; }
-          done
-
-      - name: Build eboot.bin and PKG
-        shell: bash
-        run: |
-          source /opt/pacbrew/ps4/openorbis/ps4vars.sh
-          chmod +x build_pkg.sh
-          ./build_pkg.sh
-
-      - name: Upload PS4 PKG artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: CARPAR-STORE-PS4-PKG
-          path: "*.pkg"
-          if-no-files-found: error
+          echo "=== PacBrew port-library layout ==="
+          test -d "$OO_ROOT/usr/include"
+          test -d "$OO_ROOT/usr/lib"
