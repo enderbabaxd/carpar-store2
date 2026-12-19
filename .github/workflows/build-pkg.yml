@@ -44,19 +44,10 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
           echo "$OO_ROOT/bin/linux" >> "$GITHUB_PATH"
 
-          # Compatibility shim: this OpenOrbis libc++ configuration asks for
-          # <sys/endian.h>, while the PS4 musl sysroot provides <endian.h>.
-          # Keep the shim inside the toolchain include tree so all project
-          # translation units resolve the same target header.
-          test -f "$OO_ROOT/include/endian.h"
-          sudo mkdir -p "$OO_ROOT/include/sys"
-          printf '#include <endian.h>\n' | sudo tee "$OO_ROOT/include/sys/endian.h" >/dev/null
-          test -s "$OO_ROOT/include/sys/endian.h"
-          echo "Installed compatibility header: $OO_ROOT/include/sys/endian.h"
-
           echo "=== OpenOrbis SDK layout ==="
           test -f "$OO_ROOT/link.x"
           test -d "$OO_ROOT/include/c++/v1"
+          test -f "$OO_ROOT/include/c++/v1/__config_site"
           test -f "$OO_ROOT/lib/crt1.o"
           test -x "$OO_ROOT/bin/linux/PkgTool.Core"
 
@@ -84,6 +75,47 @@ jobs:
               }
           done
 
+      - name: Verify libc++ is configured for OpenOrbis musl
+        shell: bash
+        run: |
+          set -euo pipefail
+          OO_ROOT="/opt/pacbrew/ps4/openorbis"
+          CXX="$OO_ROOT/bin/clang++"
+          TARGET_FLAGS=(
+            --target=x86_64-pc-freebsd12-elf
+            -D__ORBIS__
+            -D_GNU_SOURCE
+            -U__FreeBSD__
+            -D_LIBCPP_PROVIDES_DEFAULT_RUNE_TABLE
+            -fPIC -funwind-tables
+            -isysroot "$OO_ROOT"
+            -isystem "$OO_ROOT/include"
+            -isystem "$OO_ROOT/include/c++/v1"
+            -isystem "$OO_ROOT/usr/include"
+            -isystem "$OO_ROOT/usr/include/SDL2"
+          )
+
+          echo "=== Confirm __FreeBSD__ is not active for the musl build ==="
+          MACROS="$(printf '' | "$CXX" "${TARGET_FLAGS[@]}" -dM -E -x c++ -)"
+          if grep -q '^#define __FreeBSD__' <<<"$MACROS"; then
+            echo "ERROR: __FreeBSD__ is still defined; libc++ may select FreeBSD-only headers." >&2
+            exit 1
+          fi
+          grep -q '^#define _GNU_SOURCE' <<<"$MACROS"
+
+          echo "=== Compile-test libc++ headers used by this project ==="
+          printf '%s\\n' \
+            '#include <string>' \
+            '#include <vector>' \
+            '#include <thread>' \
+            '#include <mutex>' \
+            '#include <filesystem>' \
+            '#include <locale>' \
+            'int main() { return 0; }' \
+            | "$CXX" "${TARGET_FLAGS[@]}" -std=c++17 -fsyntax-only -x c++ -
+
+          echo "OpenOrbis libc++ musl header check passed."
+
       - name: Build eboot.bin and PKG
         shell: bash
         run: |
@@ -92,8 +124,8 @@ jobs:
           source "$OO_PS4_TOOLCHAIN/ps4vars.sh"
           export OO_PS4_TOOLCHAIN="/opt/pacbrew/ps4/openorbis"
           export PATH="$OO_PS4_TOOLCHAIN/bin/linux:$PATH"
-          echo "Compiler: $(command -v clang++)"
-          echo "Linker: $(command -v ld.lld)"
+          echo "Compiler: $OO_PS4_TOOLCHAIN/bin/clang++"
+          echo "Linker: $OO_PS4_TOOLCHAIN/bin/ld.lld"
           test -x "$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
           chmod +x build_pkg.sh
           ./build_pkg.sh
