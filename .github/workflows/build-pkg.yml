@@ -44,6 +44,16 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
           echo "$OO_ROOT/bin/linux" >> "$GITHUB_PATH"
 
+          # Compatibility shim: this OpenOrbis libc++ configuration asks for
+          # <sys/endian.h>, while the PS4 musl sysroot provides <endian.h>.
+          # Keep the shim inside the toolchain include tree so all project
+          # translation units resolve the same target header.
+          test -f "$OO_ROOT/include/endian.h"
+          sudo mkdir -p "$OO_ROOT/include/sys"
+          printf '#include <endian.h>\n' | sudo tee "$OO_ROOT/include/sys/endian.h" >/dev/null
+          test -s "$OO_ROOT/include/sys/endian.h"
+          echo "Installed compatibility header: $OO_ROOT/include/sys/endian.h"
+
           echo "=== OpenOrbis SDK layout ==="
           test -f "$OO_ROOT/link.x"
           test -d "$OO_ROOT/include/c++/v1"
